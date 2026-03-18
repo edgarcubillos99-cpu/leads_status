@@ -24,8 +24,16 @@ export class TeamsBotService extends AgentApplication<TurnState> {
         : '';
       const value = context.activity.value as SubmitValue | undefined;
 
-      if (text === 'actualizar lead') {
-        const cardJson = this.createAdaptiveCard('LEAD_ID_DE_PRUEBA');
+      if (text.startsWith('actualizar lead')) {
+        // Extraemos lo que venga después de "actualizar lead"
+        const leadIdDinamico = text.replace('actualizar lead', '').trim();
+
+        if (!leadIdDinamico) {
+          await context.sendActivity('Por favor, indica el ID del lead. Ejemplo: "actualizar lead 12345"');
+          return;
+        }
+
+        const cardJson = this.createAdaptiveCard(leadIdDinamico);
 
         await context.sendActivity({
           type: ActivityTypes.Message,
